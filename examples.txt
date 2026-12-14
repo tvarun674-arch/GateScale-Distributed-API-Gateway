@@ -1,0 +1,18 @@
+>>> from gateway import *
+>>> now = 0
+>>> g = Gateway([str.upper, str.lower], burst=1, clock=lambda: now)
+>>> g.dispatch("a", "Hi")
+(200, 'HI')
+>>> g.dispatch("a", "Hi")
+(429, 'Rate limited')
+>>> now = 1
+>>> g.dispatch("a", "Hi")
+(200, 'hi')
+>>> def offline(x):
+...     raise TimeoutError()
+...
+>>> g = Gateway([offline])
+>>> g.dispatch("a", "Hi")
+(502, 'Upstream failed')
+>>> g.dispatch("b", "Hi")
+(503, 'No available upstream')
